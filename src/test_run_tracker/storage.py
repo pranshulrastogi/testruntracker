@@ -1,0 +1,2 @@
+RUNS = {}
+RUN_COUNT = 0

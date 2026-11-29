@@ -1,8 +1,7 @@
 from fastapi import APIRouter, HTTPException
-from test_run_tracker.constants import RUNS
+from test_run_tracker.storage import RUNS, RUN_COUNT
 from pydantic import BaseModel
 
-RUN_COUNT = 0
 
 router = APIRouter(
     prefix="/runs"
@@ -18,7 +17,7 @@ class RunOut(RunIn):
 
 
 # create a run
-@router.post("/create")
+@router.post("/", status_code=201)
 async def create_run(run_detail: RunIn) -> RunOut:
     global RUN_COUNT
     RUN_COUNT = RUN_COUNT + 1
@@ -31,19 +30,24 @@ async def create_run(run_detail: RunIn) -> RunOut:
 
 # get all
 @router.get("/")
-async def read_runs():
-    return RUNS
+async def read_runs() -> list[RunOut]:
+    result = []
+    for i, detail in RUNS.items():
+        result.append(detail)
+    return result
 
 # get by id
 @router.get("/{run_id}")
-async def read_run_by_id(run_id: int):
-    print("hello")
+async def read_run_by_id(run_id: int) -> RunOut:
     if RUNS.get(run_id):
-        return {"run_details": RUNS.get(run_id)}
+        return RUNS.get(run_id)
     raise HTTPException(status_code=404, detail=f"run with id {run_id} not found")
 
 # delete run by id
-@router.delete("/{run_id}")
+@router.delete("/{run_id}", status_code=204)
 async def delete_run_by_id(run_id: int):
     if RUNS.get(run_id):
         del RUNS[run_id]
+    else:
+        raise HTTPException(status_code=404, detail=f"item {run_id} not found")
+
