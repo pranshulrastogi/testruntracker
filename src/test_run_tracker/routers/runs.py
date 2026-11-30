@@ -1,20 +1,26 @@
 from fastapi import APIRouter, HTTPException
 from test_run_tracker import storage
 from pydantic import BaseModel
-
+from enum import Enum
 
 router = APIRouter(
     prefix="/runs"
 )
 
+class RunStatus(Enum):
+    pending = "pending"
+    running = "running"
+    passed = "passed"
+    failed = "failed"
+
+
 class RunIn(BaseModel):
     name: str
-    result: str
+    status: RunStatus
 
 class RunOut(RunIn):
     run_id: int
     
-
 
 # create a run
 @router.post("", status_code=201)
@@ -24,7 +30,7 @@ async def create_run(run_detail: RunIn) -> RunOut:
     storage.RUNS[storage.RUN_COUNT] = {
         "run_id": storage.RUN_COUNT,
         "name": run_detail.name,
-        "result": run_detail.result
+        "status": run_detail.status
     }
     return storage.RUNS[storage.RUN_COUNT]
 

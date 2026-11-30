@@ -1,26 +1,12 @@
-# from conftest import client
 import pytest
-from fastapi.testclient import TestClient
-from test_run_tracker.app import app
-from test_run_tracker import storage
 
-# @pytest.fixture(autouse=True)
-# def reset_storage():
-#     storage.RUNS.clear()
-#     storage.RUN_COUNT = 0
-
-@pytest.fixture
-def client():
-    return TestClient(app=app)
-
-def test_create_run(client):
-    for i in range(10):
-        test_name = f"test{i}"
-        test_result = "pass" if i%2==0 else "fail"
-
-        r = client.post("/runs", json={"name": test_name, "result": test_result})
-        assert r.status_code == 201
-        assert r.json() == {"run_id": i+1, "name": test_name, "result": test_result}
+@pytest.mark.parametrize("status", ["passed", "failed", "running", "pending"])
+def test_create_run(client, status):
+    test_name = f"test1"
+    test_status = status
+    r = client.post("/runs", json={"name": test_name, "status": status})
+    assert r.status_code == 201
+    assert r.json() == {"run_id": 1, "name": test_name, "status": status}
 
 
 def test_get_missing_run_returns_404(client):
@@ -28,9 +14,20 @@ def test_get_missing_run_returns_404(client):
     assert r.status_code == 404
 
 def test_delete_run(client):
-    r = client.delete("/runs/10")
+    r = client.post("/runs", json={"name": "test1", "status": "passed"})
+    r = client.delete("/runs/1")
     assert r.status_code == 204
 
 def test_delete_twice(client):
-    r = client.delete("/runs/10")
+    r = client.post("/runs", json={"name": "test1", "status": "passed"})
+
+    r = client.delete("/runs/1")
+    assert r.status_code == 204
+    r = client.delete("/runs/1")
     assert r.status_code == 404
+
+@pytest.mark.parametrize("invalid_status", ["1", "hello", "passe", "failed ", "######"])
+def test_invalid_status(client, invalid_status):
+    r = client.post("/runs", json={"name": "test1", "status": invalid_status})
+    assert r.status_code == 422
+

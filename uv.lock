@@ -1416,6 +1416,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpie" },
     { name = "httpx" },
     { name = "pytest" },
 ]
@@ -1428,6 +1429,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpie", specifier = ">=3.2.4" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "pytest", specifier = ">=9.2.0" },
 ]
