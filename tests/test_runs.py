@@ -8,6 +8,29 @@ def test_create_run(client, status):
     assert r.status_code == 201
     assert r.json() == {"run_id": 1, "name": test_name, "status": status}
 
+def test_get_run_by_id(client):
+    # create sample
+    r = client.post("/runs", json={"name": "t1", "status": "failed"})
+    run_id = r.json()['run_id']
+
+    # get the run by id
+    r = client.get(f"/runs/{run_id}")
+    assert r.status_code == 200
+    assert r.json()["name"] == "t1"
+
+def test_get_run_empty(client):
+    r = client.get("/runs")
+    assert r.status_code == 200
+    assert r.json() == []
+
+def test_get_runs_all(client):
+    r = client.post("/runs", json={"name": "t1", "status": "passed"})
+    s = client.post("/runs", json={"name": "t2", "status": "failed"})
+    assert r.status_code == 201
+    assert s.status_code == 201
+    t = client.get("/runs")
+    assert len(t.json()) == 2
+
 
 def test_get_missing_run_returns_404(client):
     r = client.get("/runs/99")
@@ -31,3 +54,6 @@ def test_invalid_status(client, invalid_status):
     r = client.post("/runs", json={"name": "test1", "status": invalid_status})
     assert r.status_code == 422
 
+def test_empty_name(client):
+    r = client.post("/runs", json={"name":"", "status": "passed"})
+    assert r.status_code == 422

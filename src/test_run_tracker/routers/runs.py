@@ -1,13 +1,13 @@
 from fastapi import APIRouter, HTTPException
 from test_run_tracker import storage
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from enum import Enum
 
 router = APIRouter(
     prefix="/runs"
 )
 
-class RunStatus(Enum):
+class RunStatus(str, Enum):
     pending = "pending"
     running = "running"
     passed = "passed"
@@ -15,7 +15,7 @@ class RunStatus(Enum):
 
 
 class RunIn(BaseModel):
-    name: str
+    name: str = Field(min_length=1)
     status: RunStatus
 
 class RunOut(RunIn):
