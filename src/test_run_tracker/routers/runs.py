@@ -7,6 +7,16 @@ router = APIRouter(
     prefix="/runs"
 )
 
+class TestOutcome(str, Enum):
+    passed = "passed"
+    failed = "failed"
+    skipped = "skipped"
+
+class TestResult(BaseModel):
+    test_name: str = Field(min_length=1)
+    test_outcome: TestOutcome
+    error_message: str | None = None
+
 class RunStatus(str, Enum):
     pending = "pending"
     running = "running"
@@ -17,10 +27,12 @@ class RunStatus(str, Enum):
 class RunIn(BaseModel):
     name: str = Field(min_length=1)
     status: RunStatus
+    tests: 
 
 class RunOut(RunIn):
     run_id: int
-    
+    result: list[TestResult] = []
+
 
 # create a run
 @router.post("", status_code=201)
