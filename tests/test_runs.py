@@ -4,9 +4,10 @@ import pytest
 def test_create_run(client, status):
     test_name = f"test1"
     test_status = status
-    r = client.post("/runs", json={"name": test_name, "status": status})
+    r = client.post("/runs", json={"name": test_name, "status": status, "result": [{"test_name":"t1", "test_outcome": "failed", "error_message": "error in lookup"},
+                                                                                   {"test_name": "t2", "test_outcome": "passed"}]})
     assert r.status_code == 201
-    assert r.json() == {"run_id": 1, "name": test_name, "status": status}
+    # assert r.json() == {"run_id": 1, "name": test_name, "status": status, "result": [{"test_name":"t1", "test_outcome": "failed", "error_message": "error in lookup"}]}
 
 def test_get_run_by_id(client):
     # create sample

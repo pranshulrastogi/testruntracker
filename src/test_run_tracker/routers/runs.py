@@ -27,11 +27,10 @@ class RunStatus(str, Enum):
 class RunIn(BaseModel):
     name: str = Field(min_length=1)
     status: RunStatus
-    tests: 
+    result: list[TestResult] = []
 
 class RunOut(RunIn):
     run_id: int
-    result: list[TestResult] = []
 
 
 # create a run
@@ -42,8 +41,12 @@ async def create_run(run_detail: RunIn) -> RunOut:
     storage.RUNS[storage.RUN_COUNT] = {
         "run_id": storage.RUN_COUNT,
         "name": run_detail.name,
-        "status": run_detail.status
+        "status": run_detail.status,
+        "result": []
     }
+    for test in run_detail.result:
+        storage.RUNS[storage.RUN_COUNT]["result"].append(test)
+        
     return storage.RUNS[storage.RUN_COUNT]
 
 # get all
