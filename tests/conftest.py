@@ -1,7 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
-from test_run_tracker.app import app
+
 from test_run_tracker import storage
+from test_run_tracker.app import app
+
 
 @pytest.fixture(autouse=True)
 def reset_storage():

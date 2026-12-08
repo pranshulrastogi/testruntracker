@@ -1,13 +1,15 @@
 import pytest
 
+
 @pytest.mark.parametrize("status", ["passed", "failed", "running", "pending"])
 def test_create_run(client, status):
-    test_name = f"test1"
-    test_status = status
-    r = client.post("/runs", json={"name": test_name, "status": status, "result": [{"test_name":"t1", "test_outcome": "failed", "error_message": "error in lookup"},
+    test_name = "test1"
+    r = client.post("/runs", json={"name": test_name, "status": status, "results": [{"test_name":"t1", "test_outcome": "failed", "error_message": "error in lookup"},
                                                                                    {"test_name": "t2", "test_outcome": "passed"}]})
     assert r.status_code == 201
-    # assert r.json() == {"run_id": 1, "name": test_name, "status": status, "result": [{"test_name":"t1", "test_outcome": "failed", "error_message": "error in lookup"}]}
+    assert r.json() == {"run_id": 1, "name": test_name, "status": status, "results": [
+        {"test_name":"t1", "test_outcome": "failed", "error_message": "error in lookup"},
+        {"test_name":"t2", "test_outcome": "passed", "error_message": None}]}
 
 def test_get_run_by_id(client):
     # create sample
@@ -57,4 +59,15 @@ def test_invalid_status(client, invalid_status):
 
 def test_empty_name(client):
     r = client.post("/runs", json={"name":"", "status": "passed"})
+    assert r.status_code == 422
+
+def test_no_result(client):
+    r = client.post("/runs", json={"name": "run1", "status": "running", "results": []})
+    assert r.status_code == 201
+    assert r.json() == {"name": "run1", "status": "running", "results": [], "run_id": 1}
+
+def test_invalid_result(client):
+    r = client.post("/runs", json={"name": "run1", "status": "running", "results": [
+        {"test_name": "t1", "test_outcome": "hello"}
+    ]})
     assert r.status_code == 422

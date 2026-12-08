@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+
 from test_run_tracker.routers import runs
 
 app = FastAPI()
