@@ -19,7 +19,39 @@ def test_get_run_by_id(client):
     # get the run by id
     r = client.get(f"/runs/{run_id}")
     assert r.status_code == 200
-    assert r.json()["name"] == "t1"
+    assert r.json() == {"run_id": run_id, "name": "t1", "status": "failed", "results":[]}
+
+def test_get_run_by_id_with_result(client):
+    from test_run_tracker.schemas import RunIn, TestResult
+
+    test_result_obj1 = TestResult(
+        test_name="t1",
+        test_outcome="passed",
+    )
+    test_result_obj2 = TestResult(
+        test_name="t2",
+        test_outcome="failed",
+        error_message="invalid data"
+    )
+
+    run_in_obj = RunIn(
+        name="run1",
+        status="passed",
+        results=[
+            test_result_obj1.model_dump(),
+            test_result_obj2.model_dump()
+        ]
+    )
+
+    r = client.post("/runs", json=run_in_obj.model_dump())
+    assert r.status_code == 201
+    r_id = r.json()['run_id']
+    r = client.get(f"/runs/{r_id}")
+    assert r.status_code == 200
+
+
+    run_out_obj = {"run_id": r_id, **run_in_obj.model_dump()}
+    assert r.json() == run_out_obj
 
 def test_get_run_empty(client):
     r = client.get("/runs")
@@ -70,4 +102,8 @@ def test_invalid_result(client):
     r = client.post("/runs", json={"name": "run1", "status": "running", "results": [
         {"test_name": "t1", "test_outcome": "hello"}
     ]})
+    assert r.status_code == 422
+
+def test_extra_input(client):
+    r = client.post("/runs", json={"name": "run1", "status": "running", "result": []})
     assert r.status_code == 422

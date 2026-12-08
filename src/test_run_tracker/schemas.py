@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TestOutcome(str, Enum):
@@ -21,6 +21,7 @@ class RunStatus(str, Enum):
 
 
 class RunIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str = Field(min_length=1)
     status: RunStatus
     results: list[TestResult] = []
