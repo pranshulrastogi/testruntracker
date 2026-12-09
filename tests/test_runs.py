@@ -58,12 +58,17 @@ def test_get_run_empty(client):
     assert r.json() == []
 
 def test_get_runs_all(client):
+
     r = client.post("/runs", json={"name": "t1", "status": "passed"})
-    s = client.post("/runs", json={"name": "t2", "status": "failed"})
+    s = client.post("/runs", json={"name": "t2", "status": "failed", "results": [
+        {"test_name": "t1", "test_outcome": "passed"}
+    ]})
     assert r.status_code == 201
     assert s.status_code == 201
     t = client.get("/runs")
     assert len(t.json()) == 2
+    assert t.json() == [ {'name': 't1', "status": "passed", "results": [], "branch": None, "run_id": 1},
+                        {"name": "t2", "status": "failed", "results": [{"test_name": "t1", "test_outcome": "passed", "error_message":None}], "branch": None, "run_id": 2}]
 
 
 def test_get_missing_run_returns_404(client):
@@ -140,6 +145,7 @@ def test_run_id_summary(client):
     r = client.post("/runs", json=run_obj)
     assert r.status_code == 201
     assert len(r.json()["results"]) == 5
+    assert r.json()["branch"] == "MAIN"
     r_id = r.json()["run_id"]
 
     # now check summary
@@ -156,4 +162,13 @@ def test_run_id_summary(client):
     ).model_dump()
     assert r.json() == run_summary_obj
 
-        
+def test_invalid_run_summary(client):
+    r = client.get("/runs/12/summary")
+    assert r.status_code == 404   
+
+def test_run_summary_noresult(client):
+    r = client.post("/runs", json={"name": "run1", "status": "running"})
+    r_id = r.json()["run_id"]
+    r = client.get(f"/runs/{r_id}/summary")
+    assert r.status_code == 200
+    assert r.json()["pass_rate"] == 0.0
