@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
 from test_run_tracker import storage
-from test_run_tracker.schemas import RunIn, RunOut
+from test_run_tracker.schemas import RunIn, RunOut, RunSummary
 
 router = APIRouter(
     prefix="/runs"
@@ -26,6 +26,35 @@ async def read_runs() -> list[RunOut]:
         detail_copy = detail.copy()
         result.append(detail_copy)
     return result
+
+# get summary
+@router.get("/{run_id}/summary")
+async def read_run_summary_by_id(run_id: int) -> RunSummary:
+    if run_id not in storage.RUNS:
+        raise HTTPException(status_code=404, detail=f"run id {run_id} not found")
+    run_detail = storage.RUNS.get(run_id)
+    output = RunSummary(
+        run_id=run_detail["run_id"],
+        total=len(run_detail["results"]),
+        passed = 0,
+        failed=0,
+        skipped=0,
+        pass_rate=0
+    ).model_dump()
+    
+    # traverse the results
+    for result in run_detail["results"]:
+        if result["test_outcome"] == "passed":
+            output["passed"] += 1
+        elif result["test_outcome"] == "failed":
+            output["failed"] += 1
+        elif result["test_outcome"] == "skipped":
+            output["skipped"] += 1
+    # calculate pass_rate
+    if output["total"] > 0:
+        output["pass_rate"] = output["passed"]/output["total"]
+    return output
+        
 
 # get by id
 @router.get("/{run_id}")
