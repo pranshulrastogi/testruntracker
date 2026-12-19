@@ -23,17 +23,17 @@ async def create_run(run_detail: RunIn) -> RunOut:
 @router.get("")
 async def read_runs(runs:dict = Depends(dependencies.get_runs)) -> list[RunOut]:
     result = []
-    for detail in storage.RUNS.values():
+    for detail in runs.values():
         detail_copy = detail.copy()
         result.append(detail_copy)
     return result
 
 # get summary
 @router.get("/{run_id}/summary")
-async def read_run_summary_by_id(run_id: int) -> RunSummary:
-    if run_id not in storage.RUNS:
+async def read_run_summary_by_id(run_id: int, runs: dict = Depends(dependencies.get_runs)) -> RunSummary:
+    if run_id not in runs:
         raise HTTPException(status_code=404, detail=f"run id {run_id} not found")
-    run_detail = storage.RUNS.get(run_id)
+    run_detail = runs.get(run_id)
     output = RunSummary(
         run_id=run_detail["run_id"],
         total=len(run_detail["results"]),
@@ -59,9 +59,9 @@ async def read_run_summary_by_id(run_id: int) -> RunSummary:
 
 # get by id
 @router.get("/{run_id}")
-async def read_run_by_id(run_id: int) -> RunOut:
-    if storage.RUNS.get(run_id):
-        return storage.RUNS.get(run_id)
+async def read_run_by_id(run_id: int, runs: dict = Depends(dependencies.get_runs)) -> RunOut:
+    if runs.get(run_id):
+        return runs.get(run_id)
     raise HTTPException(status_code=404, detail=f"run with id {run_id} not found")
 
 # delete run by id
