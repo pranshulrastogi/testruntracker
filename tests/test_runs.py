@@ -1,5 +1,6 @@
 import pytest
 
+
 @pytest.mark.parametrize("status", ["passed", "failed", "running", "pending"])
 def test_create_run(client, status):
     test_name = "test1"
@@ -126,7 +127,7 @@ def test_delete_get(client):
 
 def test_run_id_summary(client):
 
-    from test_run_tracker.schemas import TestOutcome, RunIn, TestResult, RunSummary
+    from test_run_tracker.schemas import RunIn, RunSummary, TestOutcome, TestResult
     run_obj = RunIn(
         name="run1",
         status="passed",

@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
 from test_run_tracker import storage
 from test_run_tracker.schemas import RunIn, RunOut, RunSummary
+from test_run_tracker import dependencies
 
 router = APIRouter(
     prefix="/runs"
@@ -20,7 +21,7 @@ async def create_run(run_detail: RunIn) -> RunOut:
 
 # get all
 @router.get("")
-async def read_runs() -> list[RunOut]:
+async def read_runs(runs:dict = Depends(dependencies.get_runs)) -> list[RunOut]:
     result = []
     for detail in storage.RUNS.values():
         detail_copy = detail.copy()
