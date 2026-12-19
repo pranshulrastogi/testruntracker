@@ -1,5 +1,6 @@
 import pytest
-
+from test_run_tracker.app import app
+from test_run_tracker.dependencies import get_runs
 
 @pytest.mark.parametrize("status", ["passed", "failed", "running", "pending"])
 def test_create_run(client, status):
@@ -173,3 +174,17 @@ def test_run_summary_noresult(client):
     r = client.get(f"/runs/{r_id}/summary")
     assert r.status_code == 200
     assert r.json()["pass_rate"] == 0.0
+
+def test_get_runs_dependency(client):
+    app.dependency_overrides[get_runs] = lambda: {}
+    try:
+        r = client.post("/runs", json={"name": "run1", "status": "running"})
+        r = client.get("/runs")
+        assert r.json() == []
+        app.dependency_overrides.clear()
+        r = client.get("/runs")
+        assert r.json() == [{"name": "run1", "status": "running","results": [], "branch": None, "run_id": 1}]
+
+    finally:
+
+        app.dependency_overrides.clear() 
